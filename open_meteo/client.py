@@ -269,6 +269,8 @@ async def fetch_hourly_forecast_batch(
                     "precipitation_unit": "mm",
                     "timeformat": "iso8601",
                     "timezone": "UTC",
+                    "forecast_days": 7,
+                    "past_days": 1,
                 },
             )
             response.raise_for_status()
