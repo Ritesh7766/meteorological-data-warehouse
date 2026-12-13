@@ -8,7 +8,7 @@
 -- Load       : full refresh (CREATE OR REPLACE), complete periods only.
 -- Ranking    : all stats and ranks are computed within one period_key.
 -- =============================================================================
-CREATE OR REPLACE TABLE IDENTIFIER (:target_table) AS
+CREATE OR REPLACE TABLE IDENTIFIER(:target_table) AS
 WITH scored AS (
     SELECT
         -- Keys ---------------------------------------------------------------
@@ -67,7 +67,7 @@ WITH scored AS (
             )
         ) AS travel_score
 
-    FROM IDENTIFIER (:source_table)
+    FROM IDENTIFIER(:source_table)
     WHERE is_complete
     WINDOW p AS (PARTITION BY period_key)
 )

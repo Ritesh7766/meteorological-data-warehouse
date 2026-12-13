@@ -21,7 +21,7 @@
 --     column, not the weekly alias: source columns take precedence over
 --     lateral column aliases. best_outdoor_day relies on this.
 -- =============================================================================
-CREATE OR REPLACE TABLE IDENTIFIER (:target_table) AS
+CREATE OR REPLACE TABLE IDENTIFIER(:target_table) AS
 SELECT
     -- Keys and coverage ------------------------------------------------------
     --   period_key  : one value for all cities, so rankings compare every
@@ -85,7 +85,7 @@ SELECT
     --   most common daily weather category over the week
     mode(most_frequent_weather_category) AS most_frequent_weather_category
 
-FROM IDENTIFIER (:source_table)
+FROM IDENTIFIER(:source_table)
 WHERE is_complete
 GROUP BY
     name,

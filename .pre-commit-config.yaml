@@ -30,7 +30,7 @@ repos:
         additional_dependencies: [pydantic>=2, httpx, pyarrow, "pyspark>=4.0", "delta-spark>=4.0"]
 
   - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 3.2.5
+    rev: 4.6.0
     hooks:
       - id: sqlfluff-lint
       - id: sqlfluff-fix

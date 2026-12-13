@@ -9,9 +9,9 @@
 -- Latest     : per city, only the rows with that city's newest fetched_at.
 --              A city missing from the newest fetch keeps its previous one.
 -- =============================================================================
-CREATE OR REPLACE VIEW IDENTIFIER (:target_view)
+CREATE OR REPLACE VIEW IDENTIFIER(:target_view)
 COMMENT 'Latest forecast fetch of each city.'
 AS
-SELECT *
-FROM IDENTIFIER (:source_table)
+SELECT *  -- noqa: AM04
+FROM IDENTIFIER(:source_table)
 QUALIFY fetched_at = MAX(fetched_at) OVER (PARTITION BY name, country);

@@ -11,7 +11,7 @@
 --           Date and hour columns are in the city's local time. Windows are
 --           computed per fetch, so different fetches never mix.
 -- =============================================================================
-CREATE TABLE IF NOT EXISTS IDENTIFIER (:target_table) (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:target_table) (
     forecast_time TIMESTAMP,
     fetched_at TIMESTAMP,
     weather_code BIGINT,
@@ -46,9 +46,9 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER (:target_table) (
     day_min_temp DOUBLE
 );
 
-INSERT INTO IDENTIFIER (:target_table)
+INSERT INTO IDENTIFIER(:target_table)
 WITH base AS (
-    SELECT /*+ BROADCAST (m) */
+    SELECT /*+ BROADCAST(m) */
         -- Forecast metrics (silver_hourly_forecast) --------------------------
         f.forecast_time,
         f.fetched_at,
@@ -86,24 +86,24 @@ WITH base AS (
         DATE(FROM_UTC_TIMESTAMP(f.forecast_time, m.timezone)) AS forecast_date,
         HOUR(FROM_UTC_TIMESTAMP(f.forecast_time, m.timezone)) AS forecast_hour,
         DAYOFWEEK(FROM_UTC_TIMESTAMP(f.forecast_time, m.timezone)) IN (1, 7)
-        AS is_weekend,
+            AS is_weekend,
 
         -- Lead time: hours between the fetch and the forecast hour -----------
         (UNIX_TIMESTAMP(f.forecast_time) - UNIX_TIMESTAMP(f.fetched_at)) / 3600.0
-        AS lead_hours
+            AS lead_hours
 
-    FROM IDENTIFIER (:forecast_table) AS f
-    INNER JOIN IDENTIFIER (:grid_map_table) AS m
+    FROM IDENTIFIER(:forecast_table) AS f
+    INNER JOIN IDENTIFIER(:grid_map_table) AS m
         ON
             f.latitude = m.fc_lat
             AND f.longitude = m.fc_lon
-    LEFT JOIN IDENTIFIER (:weather_code_table) AS d
+    LEFT JOIN IDENTIFIER(:weather_code_table) AS d
         ON f.weather_code = d.weather_code
 
     -- Watermark: only fetches newer than the latest already loaded -----------
     WHERE f.fetched_at > (
         SELECT COALESCE(MAX(t.fetched_at), TIMESTAMP '1970-01-01')
-        FROM IDENTIFIER (:target_table) AS t
+        FROM IDENTIFIER(:target_table) AS t
     )
 )
 

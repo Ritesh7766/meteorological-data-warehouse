@@ -65,14 +65,14 @@
 DECLARE OR REPLACE VARIABLE lower_bound TIMESTAMP;
 DECLARE OR REPLACE VARIABLE upper_bound TIMESTAMP;
 
-SET VAR lower_bound = (
+SET VARIABLE lower_bound = (
     SELECT last_processed_at
     FROM IDENTIFIER(:watermark_table)
     WHERE pipeline_name = 'silver_forecast_errors'
 );
 
-SET VAR upper_bound = (
-    SELECT COALESCE(MAX(fetched_at), session.lower_bound)
+SET VARIABLE upper_bound = (
+    SELECT COALESCE(MAX(fetched_at), session.lower_bound)  -- noqa: RF01
     FROM IDENTIFIER(:source_table)
 );
 
@@ -99,8 +99,9 @@ SELECT DISTINCT
     longitude,
     forecast_time
 FROM IDENTIFIER(:source_table)
-WHERE fetched_at > session.lower_bound
-  AND fetched_at <= session.upper_bound;
+WHERE
+    fetched_at > session.lower_bound  -- noqa: RF01
+    AND fetched_at <= session.upper_bound;  -- noqa: RF01
 
 
 -- =============================================================================
@@ -136,16 +137,18 @@ SELECT
     s.wind_speed_10m,
     s.weather_code
 
-FROM IDENTIFIER(:source_table) s
+FROM IDENTIFIER(:source_table) AS s
 
-INNER JOIN affected_targets t
-    ON s.latitude = t.latitude
-   AND s.longitude = t.longitude
-   AND s.forecast_time = t.forecast_time
+INNER JOIN affected_targets AS t
+    ON
+        s.latitude = t.latitude
+        AND s.longitude = t.longitude
+        AND s.forecast_time = t.forecast_time
 
-WHERE s.fetched_at >= s.forecast_time
-  AND s.fetched_at <= s.forecast_time + INTERVAL 7 DAYS
-  AND s.fetched_at <= session.upper_bound
+WHERE
+    s.fetched_at >= s.forecast_time
+    AND s.fetched_at <= s.forecast_time + INTERVAL 7 DAYS
+    AND s.fetched_at <= session.upper_bound  -- noqa: RF01
 
 QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
@@ -183,7 +186,7 @@ QUALIFY ROW_NUMBER() OVER (
 -- =============================================================================
 
 CREATE OR REPLACE TEMP VIEW computed_errors AS
-SELECT
+SELECT  -- noqa: ST06
     f.latitude,
     f.longitude,
     f.forecast_time,
@@ -257,15 +260,17 @@ SELECT
     -- ETL processing metadata
     CURRENT_TIMESTAMP() AS processed_at
 
-FROM IDENTIFIER(:source_table) f
+FROM IDENTIFIER(:source_table) AS f
 
-INNER JOIN forecast_references a
-    ON f.latitude = a.latitude
-   AND f.longitude = a.longitude
-   AND f.forecast_time = a.forecast_time
+INNER JOIN forecast_references AS a
+    ON
+        f.latitude = a.latitude
+        AND f.longitude = a.longitude
+        AND f.forecast_time = a.forecast_time
 
-WHERE f.fetched_at < f.forecast_time
-  AND f.fetched_at <= session.upper_bound;
+WHERE
+    f.fetched_at < f.forecast_time
+    AND f.fetched_at <= session.upper_bound; -- noqa: RF01
 
 
 -- =============================================================================
@@ -290,7 +295,7 @@ CLUSTER BY (forecast_time, latitude, longitude)
 
 AS
 
-SELECT *
+SELECT *  -- noqa: AM04
 FROM computed_errors
 
 WHERE FALSE;
@@ -317,16 +322,17 @@ WHERE FALSE;
 -- Safe reprocessing requires unique source and destination logical keys.
 -- =============================================================================
 
-MERGE INTO IDENTIFIER(:target_table) t
-USING computed_errors s
+MERGE INTO IDENTIFIER(:target_table) AS t
+USING computed_errors AS s
 
-ON  t.latitude = s.latitude
-AND t.longitude = s.longitude
-AND t.forecast_time = s.forecast_time
-AND t.fetched_at = s.fetched_at
+    ON
+        t.latitude = s.latitude
+        AND t.longitude = s.longitude
+        AND t.forecast_time = s.forecast_time
+        AND t.fetched_at = s.fetched_at
 
 WHEN MATCHED
-    AND s.reference_fetched_at < t.reference_fetched_at
+AND s.reference_fetched_at < t.reference_fetched_at
 THEN UPDATE SET *
 
 WHEN NOT MATCHED
@@ -351,5 +357,5 @@ THEN INSERT *;
 -- =============================================================================
 
 UPDATE IDENTIFIER(:watermark_table)
-SET last_processed_at = session.upper_bound
+SET last_processed_at = session.upper_bound  -- noqa: RF01
 WHERE pipeline_name = 'silver_forecast_errors';

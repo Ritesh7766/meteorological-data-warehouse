@@ -4,13 +4,13 @@ CREATE TABLE IF NOT EXISTS IDENTIFIER(:target_table) (
 )
 USING DELTA;
 
-MERGE INTO IDENTIFIER(:target_table) t
+MERGE INTO IDENTIFIER(:target_table) AS t
 USING (
     SELECT
         'silver_forecast_errors' AS pipeline_name,
         TIMESTAMP '1970-01-01 00:00:00' AS last_processed_at
-) s
-ON t.pipeline_name = s.pipeline_name
+) AS s
+    ON t.pipeline_name = s.pipeline_name
 
 WHEN NOT MATCHED THEN INSERT (
     pipeline_name,
