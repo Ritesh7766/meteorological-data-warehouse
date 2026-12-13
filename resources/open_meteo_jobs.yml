@@ -205,3 +205,55 @@ resources:
             python_file: ../madellion/references/dim_weather_code.py
             parameters:
               - "{{job.parameters.target_catalog}}"
+    open_meteo_etl_watermarks:
+      name: "[${bundle.target}] open-meteo-etl-watermarks"
+      tags:
+        env: ${bundle.target}
+        project: open-meteo
+      parameters:
+        - name: target_catalog
+          default: ${var.target_catalog}
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      queue:
+        enabled: true
+      tasks:
+        - task_key: initialize_etl_watermarks
+          max_retries: 2
+          min_retry_interval_millis: 30000
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../madellion/references/etl_watermarks.sql
+            parameters:
+              target_table: "{{job.parameters.target_catalog}}.open_meteo.etl_watermarks"
+
+    meteo_forecast_error_etl:
+      name: "[${bundle.target}] meteo-forecast-error-etl"
+      tags:
+        env: ${bundle.target}
+        project: open-meteo
+      parameters:
+        - name: target_catalog
+          default: ${var.target_catalog}
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      queue:
+        enabled: true
+      trigger:
+        table_update:
+          table_names:
+            - ${var.target_catalog}.open_meteo.silver_hourly_forecast
+          wait_after_last_change_seconds: 65
+      tasks:
+        - task_key: silver_forecast_errors
+          max_retries: 2
+          min_retry_interval_millis: 30000
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../madellion/silver/forecast_errors.sql
+            parameters:
+              source_table: "{{job.parameters.target_catalog}}.open_meteo.silver_hourly_forecast"
+              target_table: "{{job.parameters.target_catalog}}.open_meteo.silver_forecast_errors"
+              watermark_table: "{{job.parameters.target_catalog}}.open_meteo.etl_watermarks"
