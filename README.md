@@ -1,6 +1,12 @@
-# Open-Meteo Weather ETL
+# Meteorological Data Warehouse
 
-An event-driven weather data pipeline on Databricks. Collects 7-day hourly forecasts, preserves forecast revisions, maps cities to weather model grids, and produces daily and weekly weather analytics and rankings.
+[![CI/CD](https://github.com/Ritesh7766/open-meteo-etl-pipeline/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Ritesh7766/open-meteo-etl-pipeline/actions/workflows/ci-cd.yml)
+![Python](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)
+![Databricks](https://img.shields.io/badge/Databricks-Lakehouse-FF3621?logo=databricks&logoColor=white)
+![Delta Lake](https://img.shields.io/badge/Delta_Lake-ETL-blue)
+![mypy](https://img.shields.io/badge/mypy-strict-blue)
+
+An event-driven meteorological data warehouse built on Databricks using the Open-Meteo API. Collects 7-day hourly forecasts, preserves historical forecast revisions, maps cities to weather model grids, and delivers daily and weekly weather analytics, city rankings, and forecast error analysis.
 
 **Stack:** Python · PySpark · SQL · Delta Lake · Unity Catalog · Databricks Asset Bundles · H3
 
@@ -10,7 +16,7 @@ An event-driven weather data pipeline on Databricks. Collects 7-day hourly forec
 
 The main ETL runs daily at midnight UTC and whenever the city dimension changes. Forecast error processing runs independently whenever validated hourly forecasts are updated.
 
-## Tables and load strategies
+## Tables and Load Strategies
 
 | Table | Load strategy | Purpose |
 |---|---|---|
@@ -33,14 +39,35 @@ The main ETL runs daily at midnight UTC and whenever the city dimension changes.
 | `gold_city_daily_ranking` | Full refresh | Ranks cities by daily weather and travel comfort. |
 | `gold_city_weekly_ranking` | Full refresh | Ranks cities across the forecast week. |
 
-Gold tables use atomic `CREATE OR REPLACE TABLE` rather than separate truncate and insert operations. Forecast errors use a later forecast as a reference, not measured weather observations.
+Gold tables use atomic `CREATE OR REPLACE TABLE` rather than separate truncate and insert operations.
 
-## Engineering highlights
+Forecast errors use a later forecast as a reference, not measured weather observations.
 
-- Concurrent API ingestion with batching, retries and response validation.
+## Engineering Highlights
+
+- Concurrent API ingestion with batching, retries and Pydantic response validation.
 - Checkpointed streaming, Change Data Feed (CDF), and watermark-based incremental processing.
 - H3 spatial indexing for city-to-grid matching.
-- Event-driven orchestration and separate development/production catalogs.
+- Incremental temporal self-joins for forecast error analysis.
+- Event-driven orchestration with isolated development and production catalogs.
+
+## Testing & CI/CD
+
+- Pytest unit tests for the Open-Meteo API client using mocked HTTP responses.
+- Pre-commit checks for formatting, linting, type checking and SQL validation.
+- Runtime data validation and quarantine of invalid forecast records.
+- Automated Databricks deployments through GitHub Actions.
+
+| GitHub event | Checks | Deployment |
+|---|---|---|
+| Pull request to `main` | Lint + unit tests | Development |
+| Push or merge to `main` | Lint + unit tests | Production |
+
+Run unit tests locally:
+
+```bash
+python -m pytest tests/ -v
+```
 
 ## Deploy
 
@@ -51,7 +78,9 @@ databricks bundle run -t dev open_meteo_dim_weather_code
 databricks bundle run -t dev open_meteo_etl_watermarks
 ```
 
-Upload a Parquet file with `name` and `country_code` columns to the configured city landing volume to trigger ingestion. For a manual forecast refresh:
+Upload a Parquet file with `name` and `country_code` columns to the configured city landing volume to trigger ingestion.
+
+For a manual forecast refresh:
 
 ```bash
 databricks bundle run -t dev meteo_weather_forecast_etl
