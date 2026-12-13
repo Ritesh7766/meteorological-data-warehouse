@@ -91,6 +91,7 @@ target_table = "'open_meteo_dev.open_meteo.gold_city_daily_ranking'"
 forecast_table = "'open_meteo_dev.open_meteo.silver_hourly_forecast'"
 grid_map_table = "'open_meteo_dev.open_meteo.silver_city_grid_map'"
 weather_code_table = "'open_meteo_dev.open_meteo.dim_weather_code'"
+watermark_table = "'open_meteo_dev.open_meteo.etl_watermarks'"
 
 [tool.sqlfluff.rules.capitalisation.keywords]
 capitalisation_policy = "upper"
