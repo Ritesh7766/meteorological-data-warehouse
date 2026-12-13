@@ -29,7 +29,7 @@ from open_meteo.utils import setup_logging
 setup_logging()
 log = logging.getLogger("open_meteo.silver")
 
-EXPECTED_HOURS = 168  # 7 forecast days x 24 hours
+EXPECTED_HOURS = 192  # 7 forecast days x 24 hours
 
 
 def is_valid() -> Column:

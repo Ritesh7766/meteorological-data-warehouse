@@ -102,6 +102,7 @@ SELECT
     try_divide(comfortable_hours, daytime_hours) AS comfort_score
 
 FROM IDENTIFIER(:source_table)
+WHERE forecast_date >= date(from_utc_timestamp(fetched_at, timezone))
 GROUP BY
     name,
     country,
