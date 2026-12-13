@@ -1,6 +1,6 @@
 # Meteorological Data Warehouse
 
-[![CI/CD](https://github.com/Ritesh7766/open-meteo-etl-pipeline/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Ritesh7766/open-meteo-etl-pipeline/actions/workflows/ci-cd.yml)
+[![CI/CD](https://github.com/Ritesh7766/open-meteo-etl-pipeline/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Ritesh7766/open-meteo-etl-pipeline/actions/workflows/ci-cd.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)
 ![Databricks](https://img.shields.io/badge/Databricks-Lakehouse-FF3621?logo=databricks&logoColor=white)
 ![Delta Lake](https://img.shields.io/badge/Delta_Lake-ETL-blue)
