@@ -2,7 +2,7 @@
 
 Open-Meteo returns weather forecasts at model grid coordinates, which may differ from the requested city coordinates. To enrich city-level forecasts, we first need to find the nearest available forecast point for each city.
 
-**Input:** `dim_city` and `silver_hourly_forecast`  
+**Input:** `dim_city` and `silver_hourly_forecast`
 **Output:** A city-to-grid mapping, joined back to hourly weather records.
 
 ![Animated comparison of nearest-distance strategies](nearest_distance.svg)
