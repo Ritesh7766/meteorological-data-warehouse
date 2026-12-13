@@ -5,6 +5,7 @@
 ![Databricks](https://img.shields.io/badge/Databricks-Lakehouse-FF3621?logo=databricks&logoColor=white)
 ![Delta Lake](https://img.shields.io/badge/Delta_Lake-ETL-blue)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
+[![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-Explore-6366F1?logo=plotly&logoColor=white)](https://ritesh7766.github.io/open-meteo-dashboard/)
 
 An event-driven meteorological data warehouse built on Databricks using the Open-Meteo API. Collects 7-day hourly forecasts, preserves historical forecast revisions, maps cities to weather model grids, and delivers daily and weekly weather analytics, city rankings, and forecast error analysis.
 
