@@ -124,3 +124,4 @@ Forecast errors compare earlier forecasts with the first available post-target f
 Complete implementation showing table dependencies, event triggers, load strategies and independent processing jobs.
 
 ![Detailed animated pipeline architecture](docs/pipeline.svg)
+
